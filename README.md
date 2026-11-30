@@ -356,7 +356,8 @@ Available enum values:
 Core converter class backed by the Rust extension module.
 
 - `OpenCC(config: str | OpenccConfig = "s2t", preserve_ids: bool = False)`
-    - `config`: OpenCC conversion configuration. Codes are case-insensitive. Unknown codes select `s2t` and set a message in `get_last_error()`.
+    - `config`: OpenCC conversion configuration. Codes are case-insensitive. Unknown codes select `s2t` and set a
+      message in `get_last_error()`.
     - `preserve_ids`: Preserve characters inside Unicode IDS (Ideographic Description Sequence) structures such as `⿰`,
       `⿱`, and `⿲` during conversion. Default is `False`.
 - `OpenCC.from_dicts(config="s2t", specs=None) -> OpenCC`
@@ -510,7 +511,8 @@ Example:
 
 #### Merge modes
 
-- `append` (default) adds custom entries to the existing dictionary slot. Duplicate keys follow the backend "last wins" behavior.
+- `append` (default) adds custom entries to the existing dictionary slot. Duplicate keys follow the backend "last wins"
+  behavior.
 - `override` replaces the entire target dictionary slot with the custom entries or files.
 
 #### Supported dictionary slots
