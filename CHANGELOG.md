@@ -7,6 +7,14 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
+## \[0.12.3] - Unreleased
+
+### Changed 
+
+- Updated dictionary data.
+
+---
+
 ## \[0.12.2] - 2026-11-30
 
 ### Changed

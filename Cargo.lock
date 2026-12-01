@@ -111,9 +111,8 @@ checksum = "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
 
 [[package]]
 name = "opencc-fmmseg"
-version = "0.13.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca793f08915f1304f9d83b47525b9235f2f3f7e268b98a2423c673259eaf591a"
+version = "0.13.3"
+source = "git+https://github.com/laisuk/opencc-fmmseg.git?branch=master#71c2045548ca8e08b6382be87037083eaf5213bd"
 dependencies = [
  "rayon",
  "rayon-core",
@@ -124,7 +123,7 @@ dependencies = [
 
 [[package]]
 name = "opencc-pyo3"
-version = "0.12.2"
+version = "0.12.3"
 dependencies = [
  "opencc-fmmseg",
  "pyo3",
