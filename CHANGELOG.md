@@ -9,6 +9,10 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ## \[0.12.3] - Unreleased
 
+### Added
+
+- CLI: added CJK text encoding auto-detect for subcommand convert input file.
+
 ### Changed 
 
 - Updated dictionary data.

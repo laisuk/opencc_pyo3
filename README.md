@@ -170,7 +170,8 @@ optional arguments:
                         haracters|STPhrases|STPunctuations|TSCharacters|TSPhrases|TSPunctuations|TWPhrases|TWPhrasesRev|HKPhrases|HKPhrasesRev|TWVariants|TWVar
                         iantsPhrases|TWVariantsRev|TWVariantsRevPhrases|HKVariants|HKVariantsPhrases|HKVariantsRev|HKVariantsRevPhrases|JPSCharacters|JPSCharac
                         tersRev|JPSPhrases|SealCharacters|SealCharactersRev|SealVariants|SealVariantsRev (default: None)
-  --in-enc <encoding>   Encoding for input. (Default: UTF-8) (default: UTF-8)
+  --in-enc <encoding>   Input encoding (auto for files, UTF-8 for stdin)
+  -q, --quiet           Suppress detection and completion messages
   --out-enc <encoding>  Encoding for output files and redirected stdout. Interactive console output uses the terminal's Unicode stream. (Default: UTF-8)
                         (default: UTF-8)
 ```

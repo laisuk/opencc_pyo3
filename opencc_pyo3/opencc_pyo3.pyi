@@ -21,6 +21,11 @@ class CustomDictFileSpec(_CustomDictFileSpecRequired, total=False):
     mode: str
 
 
+def detect_cjk_encoding(data: bytes) -> Tuple[Optional[str], str, int, float]:
+    """Return the codec name, display name, BOM size, and confidence."""
+    ...
+
+
 class OpenCC:
     """Convert Chinese text using OpenCC dictionaries.
 

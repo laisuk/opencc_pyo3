@@ -3,6 +3,7 @@ from typing import Union, Optional, List, Tuple, TypedDict, cast
 
 from .opencc_pyo3 import (
     OpenCC as _OpenCC,
+    detect_cjk_encoding,
 )
 
 
@@ -272,6 +273,7 @@ class OpenCC(_OpenCC):
 
 __all__ = [
     "OpenCC",
+    "detect_cjk_encoding",
     "OpenccConfig",
     "CustomDictSpec",
     "CustomDictFileSpec",

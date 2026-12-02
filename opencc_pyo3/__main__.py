@@ -1,20 +1,22 @@
 from __future__ import print_function
 
 import argparse
+import codecs
 import os
 import tempfile
 import sys
 
 from pathlib import Path
-from opencc_pyo3 import OpenCC, OpenccConfig, CustomDictFileSpec
+from opencc_pyo3 import OpenCC, OpenccConfig, CustomDictFileSpec, detect_cjk_encoding
 
 CONFIG_HELP = "Configuration: " + "|".join(OpenCC.supported_configs())
 SLOT_HELP = "Available slots: " + "|".join(OpenCC.available_slots())
 
 
-def resolve_config(config):
+def resolve_config(config, *, quiet=False):
     if config is None:
-        print("ℹ️  Config not set. Use default: s2t", file=sys.stderr)
+        if not quiet:
+            print("ℹ️  Config not set. Use default: s2t", file=sys.stderr)
         return "s2t"
 
     try:
@@ -139,10 +141,39 @@ def make_text_converter(opencc: OpenCC, args):
     return convert_text
 
 
+def read_convert_input(args):
+    label = args.in_enc.strip()
+    auto = label.lower() == "auto"
+    aliases = {
+        "utf16le": "utf-16le",
+        "utf16be": "utf-16be",
+        "utf32le": "utf-32le",
+        "utf32be": "utf-32be",
+    }
+    codec = "utf-8" if auto else codecs.lookup(aliases.get(label.lower(), label)).name
+    data = Path(args.input).read_bytes() if args.input else sys.stdin.buffer.read()
+
+    detect_file = auto and bool(args.input) and bool(data)
+    detected_codec, name, bom_size, _ = detect_cjk_encoding(
+        data if detect_file else data[:4]
+    )
+    if detect_file and detected_codec is None:
+        raise UnicodeError("Could not determine the input encoding. Specify it with --in-enc <encoding>.")
+    if detected_codec is not None and (detect_file or bom_size):
+        codec = detected_codec
+
+    text = data[bom_size:].decode(codec)
+    if detect_file and not args.quiet:
+        print(f"Detected input encoding: {name}.", file=sys.stderr)
+
+    # Match the universal newline handling of the previous text-mode reader.
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def subcommand_convert(args):
     import io
 
-    config = resolve_config(args.config)
+    config = resolve_config(args.config, quiet=args.quiet)
     if config is None:
         return 1
     args.config = config
@@ -178,11 +209,8 @@ def subcommand_convert(args):
     if args.input is None and sys.stdin.isatty():
         print("Input text to convert, <Ctrl+Z>/<Ctrl+D> to submit:", file=sys.stderr)
 
-    # Read the entire input from a file or standard input.
-    input_str = ""
     try:
-        with io.open(args.input if args.input else 0, encoding=args.in_enc) as f:
-            input_str = f.read()
+        input_str = read_convert_input(args)
     except LookupError as ex:
         print(f"❌ Invalid input encoding '{args.in_enc}': {ex}", file=sys.stderr)
         return 1
@@ -202,7 +230,6 @@ def subcommand_convert(args):
     # Validate the requested output encoding explicitly. Interactive Windows
     # consoles bypass normal codec lookup, so this provides consistent
     # fail-fast behavior for invalid codec names.
-    import codecs
     try:
         codecs.lookup(args.out_enc)
     except LookupError as ex:
@@ -237,6 +264,7 @@ def subcommand_convert(args):
         if not args.output and output_str and not output_str.endswith("\n"):
             sys.stdout.write("\n")
             sys.stdout.flush()
+    if not args.quiet and sys.stderr.isatty():
         status = f"Conversion completed ({args.config}"
         if args.detofu:
             status += f", detofu: {args.detofu}"
@@ -696,8 +724,8 @@ def main():
     parser_convert.add_argument(
         "--in-enc",
         metavar="<encoding>",
-        default="UTF-8",
-        help="Encoding for input. (Default: UTF-8)",
+        default="auto",
+        help="Input encoding (auto for files, UTF-8 for stdin)",
     )
     parser_convert.add_argument(
         "--out-enc",
@@ -710,6 +738,10 @@ def main():
         ),
     )
 
+    parser_convert.add_argument(
+        "-q", "--quiet", action="store_true",
+        help="Suppress detection and completion messages",
+    )
     parser_convert.set_defaults(func=subcommand_convert)
 
     # -----------------
