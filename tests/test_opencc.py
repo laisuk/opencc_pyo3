@@ -329,6 +329,7 @@ class TestOpenCC(unittest.TestCase):
                 norm_compat=False,
                 norm_compat_extended=False,
                 in_enc="UTF-8",
+                quiet=False,
                 out_enc="UTF-8",
             ))
 
@@ -389,6 +390,7 @@ class TestOpenCC(unittest.TestCase):
                 norm_compat=False,
                 norm_compat_extended=False,
                 in_enc="UTF-8",
+                quiet=False,
                 out_enc="UTF-8",
             ))
 
