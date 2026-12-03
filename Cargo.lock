@@ -112,7 +112,7 @@ checksum = "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
 [[package]]
 name = "opencc-fmmseg"
 version = "0.13.3"
-source = "git+https://github.com/laisuk/opencc-fmmseg.git?branch=master#c302e5042a7862e46c9bfb7c2a8f20b1016fadfa"
+source = "git+https://github.com/laisuk/opencc-fmmseg.git?branch=master#b5dc41141432c1468a2f4c1557ad8be1fbadc3c1"
 dependencies = [
  "rayon",
  "rayon-core",
