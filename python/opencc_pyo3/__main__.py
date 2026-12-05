@@ -721,11 +721,12 @@ def main():
                 "Can be used multiple times. " + SLOT_HELP
         ),
     )
+    encoding_examples = "Examples: utf-8, utf-8-sig, utf-16, gb18030, gbk, big5."
     parser_convert.add_argument(
         "--in-enc",
         metavar="<encoding>",
         default="auto",
-        help="Input encoding (auto for files, UTF-8 for stdin)",
+        help=f"Input encoding (auto for files, UTF-8 for stdin). {encoding_examples}",
     )
     parser_convert.add_argument(
         "--out-enc",
@@ -734,7 +735,7 @@ def main():
         help=(
             "Encoding for output files and redirected stdout. "
             "Interactive console output uses the terminal's Unicode stream. "
-            "(Default: UTF-8)"
+            f"{encoding_examples} (Default: UTF-8)"
         ),
     )
 
