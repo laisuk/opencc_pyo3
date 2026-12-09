@@ -112,10 +112,10 @@ checksum = "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
 [[package]]
 name = "opencc-fmmseg"
 version = "0.13.3"
-source = "git+https://github.com/laisuk/opencc-fmmseg.git?branch=master#d5ec972f5e7e5357a69033dcd070a4205a7a93be"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fb2abb131e6077859529b51b30d989b98356da072d9d3386e74739bead48ac4d"
 dependencies = [
  "rayon",
- "rayon-core",
  "regex",
  "serde",
  "serde_cbor",

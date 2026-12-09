@@ -7,7 +7,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[0.12.3] - Unreleased
+## [0.12.3] - 2026-12-09
 
 ### Added
 
@@ -16,10 +16,11 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 ### Changed 
 
 - Updated dictionary data.
+- Update `opencc-fmmseg` to v0.13.3
 
 ---
 
-## \[0.12.2] - 2026-11-30
+## [0.12.2] - 2026-11-30
 
 ### Changed
 
