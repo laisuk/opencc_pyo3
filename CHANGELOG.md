@@ -7,6 +7,14 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
+## [0.12.4] - 2026-12-18
+
+### Changed
+
+- Updated opencc-fmmseg to v0.13.4 (860e32b)
+
+---
+
 ## [0.12.3] - 2026-12-09
 
 ### Added
