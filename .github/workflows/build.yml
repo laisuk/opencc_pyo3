@@ -30,6 +30,7 @@ jobs:
             maturin_args: >-
               --release
               --interpreter python3.12
+              --features gen-import-lib
               -Z build-std=std,panic_abort
 
           # -------------------------
@@ -45,6 +46,7 @@ jobs:
             maturin_args: >-
               --release
               --interpreter python3.8-32
+              --features gen-import-lib
               -Z build-std=std,panic_abort
 
           - name: windows-arm64
