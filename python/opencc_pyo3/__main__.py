@@ -38,7 +38,7 @@ def resolve_slot(slot):
 
     raise ValueError(
         f"Invalid custom dictionary slot: {slot}. "
-        f"Expected one of: {' | '.join(OpenCC.available_slots())}"
+        f"Expected one of: {' | '.join(OpenCC.available_slots())}",
     )
 
 
@@ -56,32 +56,32 @@ def parse_custom_dict_spec(spec: str) -> CustomDictFileSpec:
     parts = spec.split(":", 2)
     if len(parts) != 3:
         raise ValueError(
-            "Invalid --custom-dict spec {!r}. Expected slot:mode:path".format(spec)
+            "Invalid --custom-dict spec {!r}. Expected slot:mode:path".format(spec),
         )
 
     slot, mode, path = (part.strip() for part in parts)
 
     if not slot:
         raise ValueError(
-            "Invalid --custom-dict spec {!r}: slot is empty".format(spec)
+            "Invalid --custom-dict spec {!r}: slot is empty".format(spec),
         )
 
     mode = mode.lower()
     if mode not in ("append", "override"):
         raise ValueError(
             "Invalid --custom-dict mode {!r}. Expected append or override".format(
-                mode
-            )
+                mode,
+            ),
         )
 
     if not path:
         raise ValueError(
-            "Invalid --custom-dict spec {!r}: path is empty".format(spec)
+            "Invalid --custom-dict spec {!r}: path is empty".format(spec),
         )
 
     if not Path(path).is_file():
         raise ValueError(
-            "Custom dictionary file not found: {}".format(path)
+            "Custom dictionary file not found: {}".format(path),
         )
 
     return {
@@ -92,7 +92,8 @@ def parse_custom_dict_spec(spec: str) -> CustomDictFileSpec:
 
 
 def custom_dict_specs_from_args(args):
-    return [parse_custom_dict_spec(s) for s in (getattr(args, "custom_dict", None) or [])]
+    return [parse_custom_dict_spec(s) for s in
+        (getattr(args, "custom_dict", None) or [])]
 
 
 def paths_refer_to_same_file(input_path: str, output_path: str) -> bool:
@@ -100,7 +101,7 @@ def paths_refer_to_same_file(input_path: str, output_path: str) -> bool:
     import os
 
     return os.path.normcase(os.path.abspath(input_path)) == os.path.normcase(
-        os.path.abspath(output_path)
+        os.path.abspath(output_path),
     )
 
 
@@ -155,10 +156,13 @@ def read_convert_input(args):
 
     detect_file = auto and bool(args.input) and bool(data)
     detected_codec, name, bom_size, _ = detect_cjk_encoding(
-        data if detect_file else data[:4]
+        data if detect_file else data[:4],
     )
     if detect_file and detected_codec is None:
-        raise UnicodeError("Could not determine the input encoding. Specify it with --in-enc <encoding>.")
+        raise UnicodeError(
+            "Could not determine the input encoding. Specify it with --in-enc "
+            "<encoding>.",
+        )
     if detected_codec is not None and (detect_file or bom_size):
         codec = detected_codec
 
@@ -275,7 +279,7 @@ def subcommand_convert(args):
         if specs:
             custom_status = ",".join(
                 f"{spec['slot']}:{spec.get('mode', 'append')}"
-                for spec in specs
+                    for spec in specs
             )
             status += f", custom:{custom_status}"
         status += f"): {in_from} -> {out_to}"
@@ -393,7 +397,7 @@ def subcommand_office(args):
                 return 1
 
         output_path = input_path.with_name(
-            f"{stem}_converted.{office_format}"
+            f"{stem}_converted.{office_format}",
         )
         output_file = str(output_path)
 
@@ -647,7 +651,9 @@ def main():
     # convert subcommand
     # -----------------
     parser_convert = subparsers.add_parser(
-        "convert", formatter_class=argparse.ArgumentDefaultsHelpFormatter, help="Convert Chinese text using OpenCC"
+        "convert",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        help="Convert Chinese text using OpenCC",
     )
     parser_convert.add_argument(
         "-i",
@@ -679,7 +685,8 @@ def main():
         "--norm-compat",
         action="store_true",
         default=False,
-        help="Normalize CJK Compatibility Ideographs before conversion. (Default: False)",
+        help="Normalize CJK Compatibility Ideographs before conversion. (Default: "
+             "False)",
     )
     parser_convert.add_argument(
         "-E",
@@ -793,7 +800,8 @@ def main():
         "--norm-compat",
         action="store_true",
         default=False,
-        help="Normalize CJK Compatibility Ideographs before conversion. (Default: False)",
+        help="Normalize CJK Compatibility Ideographs before conversion. (Default: "
+             "False)",
     )
     parser_office.add_argument(
         "-E",
@@ -930,7 +938,8 @@ def main():
         "--norm-compat",
         action="store_true",
         default=False,
-        help="Normalize CJK Compatibility Ideographs before conversion. (Default: False)",
+        help="Normalize CJK Compatibility Ideographs before conversion. (Default: "
+             "False)",
     )
     parser_pdf.add_argument(
         "-E",

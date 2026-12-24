@@ -163,10 +163,10 @@ def _decode_pdfium_buffer(buf: ctypes.Array, extracted: int) -> str:
 # ==============================================================================
 
 def extract_pdf_pages_with_callback_pdfium(
-        path: str,
-        callback: Callable[[int, int, str], Any],
-        /,
-        add_page_header: bool = False,  # ✅ new
+    path: str,
+    callback: Callable[[int, int, str], Any],
+    /,
+    add_page_header: bool = False,  # ✅ new
 ):
     """Extract PDF text and call callback(page_number, total_pages, text).
 
@@ -232,10 +232,19 @@ def extract_pdf_pages_with_callback_pdfium(
                     try:
                         count = _pdfium.FPDFText_CountChars(textpage)
                         if count > 0:
-                            # noinspection PyCallingNonCallable
                             buf = (ctypes.c_uint16 * (count + 1))()
-                            extracted = _pdfium.FPDFText_GetText(textpage, 0, count, buf)
-                            raw = _decode_pdfium_buffer(buf, extracted) if extracted > 0 else ""
+                            extracted = _pdfium.FPDFText_GetText(
+                                textpage,
+                                0,
+                                count,
+                                buf,
+                            )
+                            raw = (
+                                _decode_pdfium_buffer(
+                                    buf,
+                                    extracted,
+                                ) if extracted > 0 else ""
+                            )
                         else:
                             raw = ""
                     finally:
@@ -243,7 +252,8 @@ def extract_pdf_pages_with_callback_pdfium(
                 finally:
                     _pdfium.FPDF_ClosePage(page)
 
-                # ✅ Add header (C#-aligned) before normalization so output still ends with \n\n
+                # ✅ Add header (C#-aligned) before normalization so output still ends
+                # with \n\n
                 if add_page_header:
                     raw = f"=== [Page {page_no}/{total}] ===\n" + raw
 

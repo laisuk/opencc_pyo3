@@ -95,9 +95,9 @@ class OpenCC(_OpenCC):
     CONFIG_LIST = [c.value for c in OpenccConfig]
 
     def __init__(
-            self,
-            config: _ConfigLike = "s2t",
-            preserve_ids: bool = False,
+        self,
+        config: _ConfigLike = "s2t",
+        preserve_ids: bool = False,
     ) -> None:
         """Initialize the converter with a configuration and optional IDS protection.
 
@@ -110,9 +110,9 @@ class OpenCC(_OpenCC):
 
     @classmethod
     def from_dicts(
-            cls,
-            config: _ConfigLike = "s2t",
-            specs: Optional[List[CustomDictSpec]] = None,
+        cls,
+        config: _ConfigLike = "s2t",
+        specs: Optional[List[CustomDictSpec]] = None,
     ) -> "OpenCC":
         """Create a native converter with in-memory dictionary mappings.
 
@@ -129,9 +129,9 @@ class OpenCC(_OpenCC):
 
     @classmethod
     def from_dict_files(
-            cls,
-            config: _ConfigLike = "s2t",
-            specs: Optional[List[CustomDictFileSpec]] = None,
+        cls,
+        config: _ConfigLike = "s2t",
+        specs: Optional[List[CustomDictFileSpec]] = None,
     ) -> "OpenCC":
         """Create a native converter with UTF-8 custom dictionary files.
 
@@ -232,10 +232,10 @@ class OpenCC(_OpenCC):
         return super().detofu(text, level)
 
     def detofu_with_custom_file(
-            self,
-            text: str,
-            level: str = "all",
-            path: Optional[str] = None,
+        self,
+        text: str,
+        level: str = "all",
+        path: Optional[str] = None,
     ) -> str:
         """Apply DeTofu with custom mappings from a UTF-8 file.
 
@@ -248,15 +248,17 @@ class OpenCC(_OpenCC):
         unsupported level raises ValueError.
         """
         if path is None:
-            raise TypeError("detofu_with_custom_file() missing required argument: 'path'")
+            raise TypeError(
+                "detofu_with_custom_file() missing required argument: 'path'",
+            )
 
         return super().detofu_with_custom_file(text, level, path)
 
     def detofu_with_custom_pairs(
-            self,
-            text: str,
-            level: str = "all",
-            pairs: Optional[List[Tuple[str, str]]] = None,
+        self,
+        text: str,
+        level: str = "all",
+        pairs: Optional[List[Tuple[str, str]]] = None,
     ) -> str:
         """Apply DeTofu with custom (source, fallback) character pairs.
 
@@ -266,7 +268,9 @@ class OpenCC(_OpenCC):
         unsupported level raises ValueError.
         """
         if pairs is None:
-            raise TypeError("detofu_with_custom_pairs() missing required argument: 'pairs'")
+            raise TypeError(
+                "detofu_with_custom_pairs() missing required argument: 'pairs'",
+            )
 
         return super().detofu_with_custom_pairs(text, level, pairs)
 

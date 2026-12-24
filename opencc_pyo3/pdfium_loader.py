@@ -12,7 +12,8 @@ def _detect_platform_folder() -> str:
 
     if sys.platform.startswith(("win32", "cygwin")):
         machine = platform.machine().lower()
-        arch = "arm64" if is_64bit and machine in ("arm64", "aarch64") else ("x64" if is_64bit else "x86")
+        arch = "arm64" if is_64bit and machine in ("arm64", "aarch64") else (
+            "x64" if is_64bit else "x86")
         return f"win-{arch}"
     elif sys.platform.startswith("linux"):
         machine = os.uname().machine
@@ -122,13 +123,13 @@ def load_pdfium() -> ctypes.CDLL:
     if not lib_path.exists():
         searched = "\n".join(
             f"- {candidate / 'pdfium' / platform_folder / libname}"
-            for candidate in _candidate_module_dirs()
+                for candidate in _candidate_module_dirs()
         )
         raise RuntimeError(
             f"PDFium native library missing: {lib_path}\n"
             f"Expected platform folder: {platform_folder}\n"
             f"module_dir={_module_dir()}\n"
-            f"Searched:\n{searched}"
+            f"Searched:\n{searched}",
         )
 
     try:

@@ -54,10 +54,10 @@ class TestOpenCC(unittest.TestCase):
 
     def test_hong_kong_phrase_configs(self):
         t2hkp_specs: List[CustomDictSpec] = [
-            {"slot": "HKPhrases", "pairs": [("小女孩", "妹丁")], "mode": "append"}
+            {"slot": "HKPhrases", "pairs": [("小女孩", "妹丁")], "mode": "append"},
         ]
         hk2tp_specs: List[CustomDictSpec] = [
-            {"slot": "HKPhrasesRev", "pairs": [("妹丁", "小女孩")], "mode": "append"}
+            {"slot": "HKPhrasesRev", "pairs": [("妹丁", "小女孩")], "mode": "append"},
         ]
 
         t2hkp = OpenCC.from_dicts(OpenccConfig.T2HKP, t2hkp_specs)
@@ -101,10 +101,15 @@ class TestOpenCC(unittest.TestCase):
             tmp_path = Path(tmpdir)
             input_path = tmp_path / "sample.docx"
 
-            with zipfile.ZipFile(input_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            with zipfile.ZipFile(
+                    input_path,
+                    "w",
+                    compression=zipfile.ZIP_DEFLATED,
+            ) as archive:
                 archive.writestr(
                     "word/document.xml",
-                    '<?xml version="1.0" encoding="UTF-8"?><w:document><w:t>简体</w:t></w:document>',
+                    '<?xml version="1.0" '
+                    'encoding="UTF-8"?><w:document><w:t>简体</w:t></w:document>',
                 )
 
             success, message = convert_office_doc(
@@ -129,9 +134,9 @@ class TestOpenCC(unittest.TestCase):
             (tmp_path / "pdfium").mkdir(parents=True)
 
             with mock.patch.object(
-                    pdfium_loader.sys, "frozen", True, create=True
-            ), mock.patch.object(
-                pdfium_loader.sys, "_MEIPASS", str(tmp_path), create=True
+                    pdfium_loader.sys, "frozen", True, create=True,
+), mock.patch.object(
+    pdfium_loader.sys, "_MEIPASS", str(tmp_path), create=True,
             ), mock.patch.dict(
                 vars(pdfium_loader),
                 {"__file__": str(tmp_path / "somewhere" / "pdfium_loader.py")},
@@ -139,7 +144,7 @@ class TestOpenCC(unittest.TestCase):
                 self.assertEqual(
                     pdfium_loader._module_dir(),
                     tmp_path / "opencc_pyo3",
-                    )
+                )
 
     def test_pdfium_loader_falls_back_to_module_dir_when_needed(self):
         with TemporaryDirectory() as tmpdir:
@@ -148,7 +153,7 @@ class TestOpenCC(unittest.TestCase):
             (module_root / "pdfium").mkdir(parents=True)
 
             with mock.patch.object(
-                    pdfium_loader.sys, "frozen", True, create=True
+                    pdfium_loader.sys, "frozen", True, create=True,
             ), mock.patch.object(
                 pdfium_loader.sys,
                 "_MEIPASS",
@@ -170,7 +175,7 @@ class TestOpenCC(unittest.TestCase):
                 "slot": "STPhrases",
                 "pairs": [("帕兰蒂尔", "柏蘭蒂爾")],
                 "mode": "append",
-            }
+            },
         ]
 
         cc = OpenCC.from_dicts("s2t", specs)
@@ -188,7 +193,7 @@ class TestOpenCC(unittest.TestCase):
                     "slot": "STPhrases",
                     "files": [str(dict_path)],
                     "mode": "append",
-                }
+                },
             ]
 
             cc = OpenCC.from_dict_files("s2t", specs)
@@ -231,7 +236,7 @@ class TestOpenCC(unittest.TestCase):
         cc = OpenCC("t2s")
 
         output = cc.detofu(
-            cc.convert("儼驂騑於上路，訪風景於崇阿")
+            cc.convert("儼驂騑於上路，訪風景於崇阿"),
         )
 
         assert output == "俨骖騑于上路，访风景于崇阿"
@@ -319,19 +324,21 @@ class TestOpenCC(unittest.TestCase):
             input_path.write_text("𣭲毛", encoding="utf-8")
             custom_path.write_text("𣭲\t氄\tB\n", encoding="utf-8")
 
-            rc = subcommand_convert(SimpleNamespace(
-                config="s2t",
-                input=str(input_path),
-                output=str(output_path),
-                punct=False,
-                detofu=None,
-                detofu_file=str(custom_path),
-                norm_compat=False,
-                norm_compat_extended=False,
-                in_enc="UTF-8",
-                quiet=False,
-                out_enc="UTF-8",
-            ))
+            rc = subcommand_convert(
+                SimpleNamespace(
+                    config="s2t",
+                    input=str(input_path),
+                    output=str(output_path),
+                    punct=False,
+                    detofu=None,
+                    detofu_file=str(custom_path),
+                    norm_compat=False,
+                    norm_compat_extended=False,
+                    in_enc="UTF-8",
+                    quiet=False,
+                    out_enc="UTF-8",
+                ),
+            )
 
         assert rc == 1
 
@@ -353,12 +360,26 @@ class TestOpenCC(unittest.TestCase):
                 self.assertEqual(OpenCC(config).convert(source), expected)
 
     def test_custom_seal_slots(self):
-        for slot in ("SealCharacters", "SealCharactersRev", "SealVariants", "SealVariantsRev"):
+        for slot in (
+                "SealCharacters",
+                "SealCharactersRev",
+                "SealVariants",
+                "SealVariantsRev",
+        ):
             with self.subTest(slot=slot):
-                config = "t2seal" if slot in ("SealCharactersRev", "SealVariants") else "seal2t"
-                cc = OpenCC.from_dicts(config, [{
-                    "slot": slot, "mode": "override", "pairs": [("A", "B")],
-                }])
+                config = (
+                    "t2seal" if slot in (
+                        "SealCharactersRev",
+                        "SealVariants",
+                    ) else "seal2t"
+                )
+                cc = OpenCC.from_dicts(
+                    config, [
+                        {
+                            "slot": slot, "mode": "override", "pairs": [("A", "B")],
+                        },
+                    ],
+                )
                 self.assertEqual(cc.convert("A"), "B")
 
     def test_available_seal_slots(self):
@@ -370,29 +391,31 @@ class TestOpenCC(unittest.TestCase):
         self.assertIn("SealVariantsRev", slots)
 
     def _run_convert_cli(
-            self,
-            text: str,
-            detofu: str,
-            detofu_file: Optional[str] = None,
+        self,
+        text: str,
+        detofu: str,
+        detofu_file: Optional[str] = None,
     ) -> str:
         with TemporaryDirectory() as tmpdir:
             input_path = Path(tmpdir) / "input.txt"
             output_path = Path(tmpdir) / "output.txt"
             input_path.write_text(text, encoding="utf-8")
 
-            rc = subcommand_convert(SimpleNamespace(
-                config="s2t",
-                input=str(input_path),
-                output=str(output_path),
-                punct=False,
-                detofu=detofu,
-                detofu_file=detofu_file,
-                norm_compat=False,
-                norm_compat_extended=False,
-                in_enc="UTF-8",
-                quiet=False,
-                out_enc="UTF-8",
-            ))
+            rc = subcommand_convert(
+                SimpleNamespace(
+                    config="s2t",
+                    input=str(input_path),
+                    output=str(output_path),
+                    punct=False,
+                    detofu=detofu,
+                    detofu_file=detofu_file,
+                    norm_compat=False,
+                    norm_compat_extended=False,
+                    in_enc="UTF-8",
+                    quiet=False,
+                    out_enc="UTF-8",
+                ),
+            )
 
             assert rc == 0
             return output_path.read_text(encoding="utf-8")

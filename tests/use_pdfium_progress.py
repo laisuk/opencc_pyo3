@@ -8,7 +8,10 @@ from opencc_pyo3.opencc_pyo3 import (
     reflow_cjk_paragraphs,
 )
 # PDF extraction (requires pdfium.dll presence)
-from opencc_pyo3.pdfium_helper import extract_pdf_pages_with_callback_pdfium, make_progress_collector
+from opencc_pyo3.pdfium_helper import (
+    extract_pdf_pages_with_callback_pdfium,
+    make_progress_collector,
+)
 
 # input_file = "JianTiZi.pdf"
 input_file = "SanWenHans.pdf"

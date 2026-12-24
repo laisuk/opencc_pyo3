@@ -11,7 +11,7 @@ from opencc_pyo3.pdfium_helper import extract_pdf_text_pdfium_progress
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Extract PDF with PDFium (progress), then reflow CJK paragraphs."
+        description="Extract PDF with PDFium (progress), then reflow CJK paragraphs.",
     )
     parser.add_argument(
         "-i", "--input",

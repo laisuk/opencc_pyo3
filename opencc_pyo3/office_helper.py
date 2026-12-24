@@ -51,11 +51,11 @@ OfficeTextConverter = Callable[[str], str]
 
 
 def convert_office_doc(
-        input_path: str,
-        output_path: Optional[str],
-        office_format: str,
-        office_text_converter: OfficeTextConverter,
-        keep_font: bool = False,
+    input_path: str,
+    output_path: Optional[str],
+    office_format: str,
+    office_text_converter: OfficeTextConverter,
+    keep_font: bool = False,
 ) -> Tuple[bool, str]:
     """
     Convert an Office or EPUB package with a caller-supplied text transformer.
@@ -111,7 +111,10 @@ def convert_office_doc(
                 else:
                     parent = dest_path.parent
                     parent.mkdir(parents=True, exist_ok=True)
-                    with archive.open(entry) as src_raw, open(dest_path, "wb") as dst_raw:
+                    with archive.open(entry) as src_raw, open(
+                            dest_path,
+                            "wb",
+                    ) as dst_raw:
                         src: IO[bytes] = src_raw
                         dst: IO[bytes] = dst_raw
                         shutil.copyfileobj(src, dst)
@@ -166,7 +169,8 @@ def convert_office_doc(
             converted_count += 1
 
         if converted_count == 0:
-            return False, f"⚠️ No valid XML fragments were found. Is the format '{office_format}' correct?"
+            return False, (f"⚠️ No valid XML fragments were found. Is the format '"
+                           f"{office_format}' correct?")
 
         final_output = Path(output_path)
         temp_output = _sibling_temp_output_path(final_output)
@@ -188,7 +192,8 @@ def convert_office_doc(
             except OSError:
                 pass
 
-        return True, f"✅ Successfully converted {converted_count} fragment(s) in {office_format} document."
+        return True, (f"✅ Successfully converted {converted_count} fragment(s) in "
+                      f"{office_format} document.")
 
     except Exception as ex:
         return False, f"❌ Conversion failed: {ex}"
@@ -238,9 +243,9 @@ def _normalized_temp_root() -> str:
 
 
 def _normalize_output_path(
-        input_path: str,
-        output_path: Optional[str],
-        office_format: str,
+    input_path: str,
+    output_path: Optional[str],
+    office_format: str,
 ) -> str:
     if output_path is not None:
         return str(Path(output_path))
@@ -288,8 +293,8 @@ def _get_target_xml_paths(office_format: str, base_dir: Path) -> Optional[List[P
         if worksheets_dir.is_dir():
             targets.extend(
                 path.relative_to(base_dir)
-                for path in worksheets_dir.rglob("*.xml")
-                if path.is_file()
+                    for path in worksheets_dir.rglob("*.xml")
+                    if path.is_file()
             )
 
         return targets
@@ -391,7 +396,7 @@ def _validate_zip_file(path: Path) -> None:
         bad_member = archive.testzip()
         if bad_member is not None:
             raise zipfile.BadZipFile(
-                f"CRC check failed for ZIP entry: {bad_member}"
+                f"CRC check failed for ZIP entry: {bad_member}",
             )
 
 
@@ -414,9 +419,9 @@ def _is_xlsx_worksheet_path(relative_path: Path) -> bool:
 
 
 def _convert_xlsx_xml_part(
-        xml_content: str,
-        relative_path: Path,
-        office_text_converter: OfficeTextConverter,
+    xml_content: str,
+    relative_path: Path,
+    office_text_converter: OfficeTextConverter,
 ) -> str:
     """
     Converts an XLSX XML part using narrow rules:
@@ -441,7 +446,10 @@ def _convert_xlsx_xml_part(
                 if not inner_text:
                     return text_match.group(0)
 
-                converted_text = _apply_text_converter(office_text_converter, inner_text)
+                converted_text = _apply_text_converter(
+                    office_text_converter,
+                    inner_text,
+                )
                 return f"{open_tag}{converted_text}{close_tag}"
 
             return _XLSX_TEXT_NODE_RE.sub(replace_text, cell_xml)
@@ -452,8 +460,8 @@ def _convert_xlsx_xml_part(
 
 
 def _apply_text_converter(
-        office_text_converter: OfficeTextConverter,
-        text: str,
+    office_text_converter: OfficeTextConverter,
+    text: str,
 ) -> str:
     """Apply the text converter and reject an invalid ``None`` result."""
     converted = office_text_converter(text)
@@ -476,9 +484,15 @@ def _get_font_regex_pattern(office_format: str) -> Optional[re.Pattern[str]]:
         "docx": r'(w:(?:eastAsia|ascii|hAnsi|cs)=")([^"]+)(")',
         "xlsx": r'(val=")(.*?)(")',
         "pptx": r'(typeface=")(.*?)(")',
-        "odt": r'((?:style:font-name(?:-asian|-complex)?|svg:font-family|style:name)=["\'])([^"\']+)(["\'])',
-        "ods": r'((?:style:font-name(?:-asian|-complex)?|svg:font-family|style:name)=["\'])([^"\']+)(["\'])',
-        "odp": r'((?:style:font-name(?:-asian|-complex)?|svg:font-family|style:name)=["\'])([^"\']+)(["\'])',
+        "odt": r'((?:style:font-name('
+               r'?:-asian|-complex)?|svg:font-family|style:name)=["\'])([^"\']+)(['
+               r'"\'])',
+        "ods": r'((?:style:font-name('
+               r'?:-asian|-complex)?|svg:font-family|style:name)=["\'])([^"\']+)(['
+               r'"\'])',
+        "odp": r'((?:style:font-name('
+               r'?:-asian|-complex)?|svg:font-family|style:name)=["\'])([^"\']+)(['
+               r'"\'])',
         "epub": r'(font-family\s*:\s*)([^;"\']+)([;"\'])?',
     }
     pattern = pattern_map.get(office_format)
@@ -512,7 +526,8 @@ def create_epub_zip_with_spec(source_dir: Path, output_path: Path) -> Tuple[bool
 
     try:
         if not mime_path.is_file():
-            return False, "❌ 'mimetype' file is missing. EPUB requires it as the first entry."
+            return False, ("❌ 'mimetype' file is missing. EPUB requires it as the "
+                           "first entry.")
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
 

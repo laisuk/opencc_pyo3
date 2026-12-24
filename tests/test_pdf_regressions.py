@@ -16,7 +16,11 @@ from opencc_pyo3.__main__ import subcommand_pdf
 
 class TestPdfRegressions(unittest.TestCase):
     def helper(self):
-        with mock.patch.object(pdfium_loader, "load_pdfium", return_value=mock.MagicMock()):
+        with mock.patch.object(
+                pdfium_loader,
+                "load_pdfium",
+                return_value=mock.MagicMock(),
+        ):
             return importlib.import_module("opencc_pyo3.pdfium_helper")
 
     def test_windows_architectures(self):
@@ -27,8 +31,16 @@ class TestPdfRegressions(unittest.TestCase):
         ):
             with self.subTest(machine=machine, bits=bits), \
                     mock.patch.object(pdfium_loader.sys, "platform", "win32"), \
-                    mock.patch.object(pdfium_loader.sys, "maxsize", 2 ** (bits - 1) - 1), \
-                    mock.patch.object(pdfium_loader.platform, "machine", return_value=machine):
+                    mock.patch.object(
+                        pdfium_loader.sys,
+                        "maxsize",
+                        2 ** (bits - 1) - 1,
+                    ), \
+                    mock.patch.object(
+                        pdfium_loader.platform,
+                        "machine",
+                        return_value=machine,
+                    ):
                 self.assertEqual(pdfium_loader._detect_platform_folder(), expected)
 
     def test_cleanup_failures(self):
@@ -48,10 +60,14 @@ class TestPdfRegressions(unittest.TestCase):
                 elif failure == "callback":
                     callback.side_effect = RuntimeError("callback")
                 else:
-                    name = {"load": "FPDF_LoadDocument", "textpage": "FPDFText_LoadPage",
-                            "count": "FPDFText_CountChars", "extract": "FPDFText_GetText"}[failure]
+                    name = {
+                        "load": "FPDF_LoadDocument", "textpage": "FPDFText_LoadPage",
+                        "count": "FPDFText_CountChars", "extract": "FPDFText_GetText",
+                    }[failure]
                     getattr(api, name).side_effect = RuntimeError(failure)
-                with mock.patch.object(helper, "_pdfium", api), self.assertRaises(RuntimeError):
+                with mock.patch.object(helper, "_pdfium", api), self.assertRaises(
+                        RuntimeError,
+                ):
                     helper.extract_pdf_pages_with_callback_pdfium("test.pdf", callback)
                 api.FPDF_DestroyLibrary.assert_called_once_with()
                 if failure in ("document", "load"):
@@ -84,8 +100,14 @@ class TestPdfRegressions(unittest.TestCase):
                 api.FPDF_LoadPage.return_value = None if missing == "page" else 2
                 api.FPDFText_LoadPage.return_value = None
                 callback = mock.Mock(side_effect=RuntimeError("callback"))
-                with mock.patch.object(helper, "_pdfium", api), self.assertRaises(RuntimeError):
-                    helper.extract_pdf_pages_with_callback_pdfium("test.pdf", callback, True)
+                with mock.patch.object(helper, "_pdfium", api), self.assertRaises(
+                        RuntimeError,
+                ):
+                    helper.extract_pdf_pages_with_callback_pdfium(
+                        "test.pdf",
+                        callback,
+                        True,
+                    )
                 callback.assert_called_once_with(1, 1, "=== [Page 1/1] ===\n\n")
                 api.FPDFText_ClosePage.assert_not_called()
                 if missing == "page":
@@ -103,33 +125,58 @@ class TestPdfRegressions(unittest.TestCase):
                 source, output = root / "input.pdf", root / "out.txt"
                 source.touch()
                 output.write_bytes(b"original")
-                args = SimpleNamespace(input=str(source), output=str(output), extract=True,
-                                       timing=False, header=False, reflow=False, config=None,
-                                       punct=False, norm_compat=False, norm_compat_extended=False,
-                                       detofu=None, detofu_file=None, custom_dict=None)
+                args = SimpleNamespace(
+                    input=str(source), output=str(output), extract=True,
+                    timing=False, header=False, reflow=False, config=None,
+                    punct=False, norm_compat=False, norm_compat_extended=False,
+                    detofu=None, detofu_file=None, custom_dict=None,
+                )
+
                 def extract(path, callback, header):
                     callback(1, 1, "甲\n\n")
-                with mock.patch.object(helper, "extract_pdf_pages_with_callback_pdfium", side_effect=extract), \
-                        redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+
+                with mock.patch.object(
+                        helper,
+                        "extract_pdf_pages_with_callback_pdfium",
+                        side_effect=extract,
+                ), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                     if failure == "write":
-                        # Closing flushes the real sibling file; fail after a partial write.
+                        # Closing flushes the real sibling file; fail after a partial
+                        # write.
                         import tempfile
                         original = tempfile.NamedTemporaryFile
+
                         def broken_writer(*a, **kw):
                             stream = original(*a, **kw)
                             stream.write("partial")
                             stream.write = mock.Mock(side_effect=OSError("disk full"))
                             return stream
-                        with mock.patch("opencc_pyo3.__main__.tempfile.NamedTemporaryFile", side_effect=broken_writer):
+
+                        with mock.patch(
+                                "opencc_pyo3.__main__.tempfile.NamedTemporaryFile",
+                                side_effect=broken_writer,
+                        ):
                             rc = subcommand_pdf(args)
                     elif failure == "replace":
-                        with mock.patch("opencc_pyo3.__main__.os.replace", side_effect=OSError("denied")):
+                        with mock.patch(
+                                "opencc_pyo3.__main__.os.replace",
+                                side_effect=OSError("denied"),
+                        ):
                             rc = subcommand_pdf(args)
                     elif failure == "create":
-                        with mock.patch("opencc_pyo3.__main__.tempfile.NamedTemporaryFile", side_effect=OSError("denied")):
+                        with mock.patch(
+                                "opencc_pyo3.__main__.tempfile.NamedTemporaryFile",
+                                side_effect=OSError("denied"),
+                        ):
                             rc = subcommand_pdf(args)
                     else:
                         rc = subcommand_pdf(args)
                 self.assertEqual(rc, 1 if failure else 0)
-                self.assertEqual(output.read_bytes(), b"original" if failure else "甲\n\n".encode("utf-8"))
-                self.assertEqual(sorted(p.name for p in root.iterdir()), ["input.pdf", "out.txt"])
+                self.assertEqual(
+                    output.read_bytes(),
+                    b"original" if failure else "甲\n\n".encode("utf-8"),
+                )
+                self.assertEqual(
+                    sorted(p.name for p in root.iterdir()),
+                    ["input.pdf", "out.txt"],
+                )

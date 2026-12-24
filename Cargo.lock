@@ -112,7 +112,7 @@ checksum = "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
 [[package]]
 name = "opencc-fmmseg"
 version = "0.13.4"
-source = "git+https://github.com/laisuk/opencc-fmmseg.git?branch=master#860e32b92873dd35675fcc65e50c6a8ad09b5f76"
+source = "git+https://github.com/laisuk/opencc-fmmseg.git?branch=master#b97890be70eece99a543cc7737ecaf26bcc00d5e"
 dependencies = [
  "rayon",
  "regex",
@@ -122,7 +122,7 @@ dependencies = [
 
 [[package]]
 name = "opencc-pyo3"
-version = "0.12.4"
+version = "0.12.5"
 dependencies = [
  "opencc-fmmseg",
  "pyo3",

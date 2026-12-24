@@ -37,9 +37,9 @@ class OpenCC:
     config: str
 
     def __init__(
-            self,
-            config: Optional[str] = "s2t",
-            preserve_ids: bool = False,
+        self,
+        config: Optional[str] = "s2t",
+        preserve_ids: bool = False,
     ) -> None:
         """
         Initialize a new OpenCC instance.
@@ -50,7 +50,11 @@ class OpenCC:
         ...
 
     @classmethod
-    def from_dicts(cls, config: str = "s2t", specs: Optional[List[CustomDictSpec]] = None) -> "OpenCC":
+    def from_dicts(
+        cls,
+        config: str = "s2t",
+        specs: Optional[List[CustomDictSpec]] = None
+    ) -> "OpenCC":
         """Create a converter from embedded dictionaries and in-memory mappings.
 
         Each spec supplies a slot and a list of (source, target) pairs. The mode
@@ -60,7 +64,11 @@ class OpenCC:
         ...
 
     @classmethod
-    def from_dict_files(cls, config: str = "s2t", specs: Optional[List[CustomDictFileSpec]] = None) -> "OpenCC":
+    def from_dict_files(
+        cls,
+        config: str = "s2t",
+        specs: Optional[List[CustomDictFileSpec]] = None
+    ) -> "OpenCC":
         """Create a converter from embedded dictionaries and UTF-8 dictionary files.
 
         Each spec supplies a slot and a list of file paths. Each mapping uses
@@ -142,10 +150,10 @@ class OpenCC:
         ...
 
     def detofu_with_custom_file(
-            self,
-            text: str,
-            level: str = "all",
-            path: str = ...,
+        self,
+        text: str,
+        level: str = "all",
+        path: str = ...,
     ) -> str:
         """Apply DeTofu with custom mappings from a UTF-8 file.
 
@@ -157,10 +165,10 @@ class OpenCC:
         ...
 
     def detofu_with_custom_pairs(
-            self,
-            text: str,
-            level: str = "all",
-            pairs: List[Tuple[str, str]] = ...,
+        self,
+        text: str,
+        level: str = "all",
+        pairs: List[Tuple[str, str]] = ...,
     ) -> str:
         """Apply DeTofu with custom (source, fallback) character pairs.
 
