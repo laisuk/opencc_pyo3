@@ -169,8 +169,8 @@ def convert_office_doc(
             converted_count += 1
 
         if converted_count == 0:
-            return False, (f"⚠️ No valid XML fragments were found. Is the format '"
-                           f"{office_format}' correct?")
+            return False, (f"⚠️ No valid XML fragments were found. Is the format "
+                           f"'{office_format}' correct?")
 
         final_output = Path(output_path)
         temp_output = _sibling_temp_output_path(final_output)
