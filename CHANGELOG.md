@@ -11,6 +11,10 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ### Changed
 
+- Stream unchanged Office and EPUB entries and validate sibling temporary archives before atomic replacement.
+- Preserve the original processing error during ZIP cleanup and reject EPUB output paths that alias source files or lie inside the source tree.
+- With `--keep-font`, use document-specific markers and reject missing, duplicated or reordered markers.
+
 - Updated opencc-fmmseg to v0.13.4 (b97890b)
 
 ---
